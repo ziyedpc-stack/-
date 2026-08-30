@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>الجاسوس 🕵️ لعبة الحفلات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=Cairo:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0d12;
+  --bg-2:#12151d;
+  --card:#191d27;
+  --card-2:#1f2432;
+  --line:#2a3040;
+  --gold:#c9a227;
+  --gold-bright:#e6c25c;
+  --red:#b3372c;
+  --red-bright:#d94a3c;
+  --text:#eef1f5;
+  --text-dim:#98a1b2;
+  --text-faint:#5c6478;
+  --green:#3c7a5c;
+  --shadow:0 20px 50px -20px rgba(0,0,0,0.7);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  background:
+    radial-gradient(ellipse 120% 80% at 50% -10%, rgba(201,162,39,0.08), transparent 60%),
+    radial-gradient(ellipse 100% 60% at 50% 110%, rgba(179,55,44,0.07), transparent 60%),
+    var(--bg);
+  color:var(--text);
+  font-family:'Tajawal', sans-serif;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow-x:hidden;
+  position:relative;
+}
+/* subtle film-grain / noise texture via layered radial dots */
+body::before{
+  content:"";
+  position:fixed;inset:0;
+  background-image:radial-gradient(rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size:3px 3px;
+  pointer-events:none;
+  z-index:0;
+}
+#app{
+  width:100%;
+  max-width:480px;
+  min-height:100vh;
+  padding:22px 18px 34px;
+  position:relative;
+  z-index:1;
+  display:flex;
+  flex-direction:column;
+}
+.screen{
+  display:flex;
+  flex-direction:column;
+  flex:1;
+  animation:fadeIn .45s ease;
+}
+@keyframes fadeIn{
+  from{opacity:0; transform:translateY(10px);}
+  to{opacity:1; transform:translateY(0);}
+}
+@keyframes fadeOut{
+  from{opacity:1; transform:translateY(0);}
+  to{opacity:0; transform:translateY(-8px);}
+}
+.hidden{display:none !important;}
+
+/* ---------- Header / Brand ---------- */
+.brand{
+  text-align:center;
+  margin-bottom:18px;
+}
+.brand .eyebrow{
+  font-family:'Cairo',sans-serif;
+  font-size:11px;
+  letter-spacing:4px;
+  color:var(--gold);
+  font-weight:800;
+  text-transform:uppercase;
+  opacity:.85;
+}
+.brand h1{
+  font-size:38px;
+  font-weight:900;
+  margin-top:4px;
+  letter-spacing:1px;
+  background:linear-gradient(180deg, var(--gold-bright), var(--gold));
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  text-shadow:0 6px 30px rgba(201,162,39,0.15);
+}
+.brand .sub{
+  color:var(--text-dim);
+  font-size:14px;
+  margin-top:2px;
+}
+
+/* ---------- Card ---------- */
+.panel{
+  background:linear-gradient(180deg, var(--card), var(--card-2));
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:20px;
+  box-shadow:var(--shadow);
+  position:relative;
+  overflow:hidden;
+}
+.panel::before{
+  content:"";
+  position:absolute; inset:0;
+  background:
+    repeating-linear-gradient(180deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 26px);
+  pointer-events:none;
+}
+
+.section-title{
+  font-size:13px;
+  font-weight:800;
+  color:var(--gold);
+  letter-spacing:1px;
+  margin-bottom:10px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.section-title .num{
+  width:22px;height:22px;
+  border:1px solid var(--gold);
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;
+  color:var(--gold);
+  flex-shrink:0;
+}
+
+/* ---------- Stepper ---------- */
+.stepper{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background:var(--bg-2);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:10px 14px;
+}
+.stepper button{
+  width:42px;height:42px;
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:var(--card-2);
+  color:var(--gold-bright);
+  font-size:22px;
+  font-weight:800;
+  cursor:pointer;
+  transition:transform .12s ease, background .2s ease;
+}
+.stepper button:active{transform:scale(0.9); background:var(--gold); color:#1a1a1a;}
+.stepper .value{
+  font-size:28px;
+  font-weight:900;
+  font-family:'Cairo',sans-serif;
+  min-width:50px;
+  text-align:center;
+}
+.stepper .value small{
+  display:block;
+  font-size:11px;
+  color:var(--text-faint);
+  font-weight:500;
+}
+
+.field{margin-bottom:16px;}
+.field:last-child{margin-bottom:0;}
+
+/* ---------- Category chips ---------- */
+.chips{
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:8px;
+}
+.chip{
+  background:var(--bg-2);
+  border:1.5px solid var(--line);
+  border-radius:12px;
+  padding:14px 6px;
+  text-align:center;
+  cursor:pointer;
+  transition:border-color .2s ease, background .2s ease, transform .15s ease;
+}
+.chip .icon{font-size:24px; display:block; margin-bottom:6px;}
+.chip .label{font-size:12.5px; font-weight:700; color:var(--text-dim);}
+.chip.active{
+  border-color:var(--gold);
+  background:linear-gradient(180deg, rgba(201,162,39,0.14), rgba(201,162,39,0.04));
+  transform:translateY(-2px);
+}
+.chip.active .label{color:var(--gold-bright);}
+
+.hint{
+  font-size:12px;
+  color:var(--text-faint);
+  margin-top:8px;
+  line-height:1.6;
+}
+.hint.warn{color:var(--red-bright);}
+
+/* ---------- Buttons ---------- */
+.btn{
+  display:block;
+  width:100%;
+  padding:16px;
+  border-radius:14px;
+  border:none;
+  font-family:'Tajawal', sans-serif;
+  font-size:16px;
+  font-weight:800;
+  cursor:pointer;
+  text-align:center;
+  transition:transform .12s ease, filter .2s ease, box-shadow .2s ease;
+  letter-spacing:.3px;
+}
+.btn:active{transform:scale(0.97);}
+.btn-primary{
+  background:linear-gradient(180deg, var(--gold-bright), var(--gold));
+  color:#1a1406;
+  box-shadow:0 12px 30px -10px rgba(201,162,39,0.55);
+}
+.btn-primary:disabled{
+  filter:grayscale(0.6) brightness(0.6);
+  box-shadow:none;
+  cursor:not-allowed;
+}
+.btn-secondary{
+  background:var(--card-2);
+  border:1px solid var(--line);
+  color:var(--text);
+}
+.btn-danger{
+  background:linear-gradient(180deg, var(--red-bright), var(--red));
+  color:#fff;
+  box-shadow:0 12px 30px -10px rgba(179,55,44,0.5);
+}
+.btn-ghost{
+  background:transparent;
+  border:1px solid var(--line);
+  color:var(--text-dim);
+}
+.btn-row{display:flex; gap:10px; margin-top:12px;}
+.btn-row .btn{flex:1;}
+
+.spacer{flex:1;}
+.mt-auto{margin-top:auto;}
+
+/* ---------- Progress ---------- */
+.progress-wrap{
+  text-align:center;
+  margin-bottom:22px;
+}
+.progress-label{
+  font-family:'Cairo',sans-serif;
+  font-weight:800;
+  font-size:15px;
+  color:var(--text-dim);
+  margin-bottom:10px;
+}
+.progress-label b{color:var(--gold-bright); font-size:18px;}
+.progress-bar{
+  height:6px;
+  background:var(--line);
+  border-radius:6px;
+  overflow:hidden;
+}
+.progress-fill{
+  height:100%;
+  background:linear-gradient(90deg, var(--gold), var(--gold-bright));
+  border-radius:6px;
+  transition:width .4s ease;
+}
+
+/* ---------- Handoff (neutral) screen ---------- */
+.handoff{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  gap:22px;
+}
+.pass-icon{
+  font-size:64px;
+  filter:drop-shadow(0 10px 20px rgba(0,0,0,0.5));
+  animation:float 3s ease-in-out infinite;
+}
+@keyframes float{
+  0%,100%{transform:translateY(0) rotate(-2deg);}
+  50%{transform:translateY(-10px) rotate(2deg);}
+}
+.handoff h2{
+  font-size:22px;
+  font-weight:800;
+  line-height:1.5;
+}
+.handoff .player-name{color:var(--gold-bright);}
+.handoff p{
+  color:var(--text-dim);
+  font-size:14px;
+  line-height:1.7;
+  max-width:320px;
+}
+
+/* ---------- Dossier / secret reveal card ---------- */
+.dossier{
+  position:relative;
+  width:100%;
+  aspect-ratio:3/4;
+  max-height:420px;
+  border-radius:20px;
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 22px),
+    linear-gradient(160deg, #1a1e29, #101319);
+  border:2px solid var(--gold);
+  box-shadow:0 0 0 1px rgba(201,162,39,0.15), 0 25px 60px -20px rgba(0,0,0,0.8), inset 0 0 60px rgba(201,162,39,0.05);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  overflow:hidden;
+  user-select:none;
+}
+.dossier .stamp{
+  position:absolute;
+  top:16px;
+  inset-inline-end:-38px;
+  background:var(--red);
+  color:#fff;
+  font-family:'Cairo',sans-serif;
+  font-weight:800;
+  font-size:12px;
+  letter-spacing:2px;
+  padding:5px 46px;
+  transform:rotate(35deg);
+  box-shadow:0 4px 10px rgba(0,0,0,0.4);
+}
+.dossier .corner-num{
+  position:absolute;
+  top:14px; right:16px;
+  font-family:'Cairo',sans-serif;
+  font-size:11px;
+  color:var(--text-faint);
+  letter-spacing:1px;
+}
+.seal{
+  width:104px;height:104px;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, var(--gold-bright), var(--gold) 60%, #8a6e17 100%);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:44px;
+  box-shadow:0 0 0 6px rgba(201,162,39,0.12), 0 15px 35px -10px rgba(201,162,39,0.6);
+  animation:pulseSeal 2.2s ease-in-out infinite;
+  margin-bottom:18px;
+}
+@keyframes pulseSeal{
+  0%,100%{box-shadow:0 0 0 6px rgba(201,162,39,0.12), 0 15px 35px -10px rgba(201,162,39,0.6);}
+  50%{box-shadow:0 0 0 12px rgba(201,162,39,0.05), 0 15px 45px -8px rgba(201,162,39,0.8);}
+}
+.dossier .tap-text{
+  font-size:16px;
+  font-weight:800;
+  color:var(--gold-bright);
+}
+.dossier .tap-sub{
+  font-size:12px;
+  color:var(--text-faint);
+  margin-top:6px;
+}
+
+/* ---------- Role reveal content ---------- */
+.role-card{
+  width:100%;
+  min-height:420px;
+  border-radius:20px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:28px 20px;
+  position:relative;
+  overflow:hidden;
+  animation:revealPop .4s cubic-bezier(.2,.9,.3,1.3);
+}
+@keyframes revealPop{
+  from{opacity:0; transform:scale(.9);}
+  to{opacity:1; transform:scale(1);}
+}
+.role-card.normal{
+  background:linear-gradient(160deg, #17301f, #101913);
+  border:2px solid var(--green);
+}
+.role-card.spy{
+  background:linear-gradient(160deg, #33141199, #150c0c);
+  border:2px solid var(--red-bright);
+}
+.role-card .role-tag{
+  font-family:'Cairo',sans-serif;
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:2px;
+  padding:5px 14px;
+  border-radius:20px;
+  margin-bottom:18px;
+}
+.role-card.normal .role-tag{background:rgba(60,122,92,0.25); color:#7fd6ab;}
+.role-card.spy .role-tag{background:rgba(217,74,60,0.2); color:#ff8b7d;}
+.role-card .big-icon{
+  font-size:80px;
+  margin-bottom:14px;
+  filter:drop-shadow(0 10px 18px rgba(0,0,0,0.5));
+}
+.role-card .role-title{
+  font-size:30px;
+  font-weight:900;
+  margin-bottom:10px;
+}
+.role-card.normal .role-title{color:#c9f4dc;}
+.role-card.spy .role-title{color:#ffd3cb;}
+.role-card .role-msg{
+  font-size:14px;
+  color:var(--text-dim);
+  line-height:1.9;
+  max-width:300px;
+}
+
+/* ---------- Final screen ---------- */
+.final-wrap{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  gap:16px;
+}
+.final-wrap .big{font-size:70px;}
+.final-wrap h2{font-size:24px; font-weight:900; line-height:1.5; color:var(--gold-bright);}
+.final-wrap p{color:var(--text-dim); font-size:14px; max-width:320px; line-height:1.8;}
+
+/* timer */
+.timer-box{
+  background:var(--bg-2);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:14px;
+  text-align:center;
+  margin-top:14px;
+}
+.timer-box .time{
+  font-family:'Cairo',sans-serif;
+  font-weight:800;
+  font-size:34px;
+  color:var(--gold-bright);
+}
+.timer-box .time.low{color:var(--red-bright);}
+
+footer.credit{
+  text-align:center;
+  color:var(--text-faint);
+  font-size:11px;
+  margin-top:18px;
+  letter-spacing:.5px;
+}
+
+@media (max-width:360px){
+  .brand h1{font-size:32px;}
+  .role-card .role-title{font-size:26px;}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ SCREEN: SETUP ============ -->
+  <section id="screen-setup" class="screen">
+    <div class="brand">
+      <div class="eyebrow">لعبة حفلات جماعية</div>
+      <h1>🕵️ الجاسوس</h1>
+      <div class="sub">هاتف واحد… كل الأصدقاء… وجاسوس بينكم</div>
+    </div>
+
+    <div class="panel">
+      <div class="field">
+        <div class="section-title"><span class="num">1</span> عدد اللاعبين</div>
+        <div class="stepper">
+          <button type="button" id="playersMinus">−</button>
+          <div class="value"><span id="playersValue">6</span><small>لاعبين</small></div>
+          <button type="button" id="playersPlus">+</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="section-title"><span class="num">2</span> عدد الجواسيس</div>
+        <div class="stepper">
+          <button type="button" id="spiesMinus">−</button>
+          <div class="value"><span id="spiesValue">1</span><small>جاسوس</small></div>
+          <button type="button" id="spiesPlus">+</button>
+        </div>
+        <div class="hint" id="spiesHint">عدد الجواسيس يجب أن يكون أقل من عدد اللاعبين</div>
+      </div>
+
+      <div class="field">
+        <div class="section-title"><span class="num">3</span> فئة اللعبة</div>
+        <div class="chips">
+          <div class="chip active" data-cat="places">
+            <span class="icon">📍</span>
+            <span class="label">أماكن</span>
+          </div>
+          <div class="chip" data-cat="food">
+            <span class="icon">🍽️</span>
+            <span class="label">أكلات</span>
+          </div>
+          <div class="chip" data-cat="random">
+            <span class="icon">🎲</span>
+            <span class="label">عشوائي</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="section-title"><span class="num">4</span> مؤقّت النقاش (اختياري)</div>
+        <div class="chips">
+          <div class="chip" data-timer="0"><span class="icon">🚫</span><span class="label">بدون</span></div>
+          <div class="chip active" data-timer="180"><span class="icon">⏱️</span><span class="label">3 دقائق</span></div>
+          <div class="chip" data-timer="300"><span class="icon">⏳</span><span class="label">5 دقائق</span></div>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-primary" id="startBtn" style="margin-top:18px;">ابدأ اللعبة 🎬</button>
+    <footer class="credit">صمم للعب مع الأصدقاء على هاتف واحد 📱</footer>
+  </section>
+
+  <!-- ============ SCREEN: HANDOFF (neutral) ============ -->
+  <section id="screen-handoff" class="screen hidden">
+    <div class="progress-wrap">
+      <div class="progress-label">اللاعب <b id="progNum">1</b> من <span id="progTotal">6</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="progFill" style="width:16%"></div></div>
+    </div>
+
+    <div class="handoff">
+      <div class="pass-icon">📱</div>
+      <h2>مرر الهاتف للاعب رقم <span class="player-name" id="handoffNum">1</span></h2>
+      <p>عندما يصبح الهاتف بين يديك، اضغط على الختم السري بالأسفل لمعرفة دورك في اللعبة. لا يجب أن يرى أحد آخر الشاشة سواك.</p>
+
+      <div class="dossier" id="dossierBtn">
+        <div class="stamp">سرّي</div>
+        <div class="corner-num">ملف رقم <span id="dossierNum">01</span></div>
+        <div class="seal">🕵️</div>
+        <div class="tap-text">اضغط هنا لمعرفة دورك 👆</div>
+        <div class="tap-sub">هذا الملف مخصص لك وحدك</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN: REVEAL ============ -->
+  <section id="screen-reveal" class="screen hidden">
+    <div class="progress-wrap">
+      <div class="progress-label">اللاعب <b id="progNum2">1</b> من <span id="progTotal2">6</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="progFill2" style="width:16%"></div></div>
+    </div>
+
+    <div id="roleCardWrap" class="spacer" style="display:flex;"></div>
+
+    <button type="button" class="btn btn-danger" id="hideBtn" style="margin-top:18px;">إخفاء دوري وتمرير الهاتف للاعب التالي 🔒</button>
+  </section>
+
+  <!-- ============ SCREEN: FINAL ============ -->
+  <section id="screen-final" class="screen hidden">
+    <div class="final-wrap">
+      <div class="big">🕵️‍♂️🔍</div>
+      <h2>انتهى توزيع الأدوار!<br>ابدأوا التحقيق واكتشفوا الجاسوس 🕵️‍♂️</h2>
+      <p>ناقشوا فيما بينكم، اطرحوا الأسئلة بحذر، وحاولوا كشف الجاسوس (أو الجواسيس) قبل أن يكشفوا هم المكان أو الأكلة!</p>
+
+      <div class="timer-box hidden" id="timerBox">
+        <div class="time" id="timeDisplay">03:00</div>
+        <div class="hint" id="timerHint">وقت النقاش</div>
+      </div>
+      <div class="btn-row" id="timerControls" style="width:100%;">
+        <button type="button" class="btn btn-secondary hidden" id="timerStartBtn">ابدأ المؤقّت ▶️</button>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-secondary" id="revealAnswerBtn">كشف الإجابة 🙈</button>
+      <button type="button" class="btn btn-primary" id="newGameBtn">لعبة جديدة 🔄</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============================================================
+     DATA — PLACES & FOOD
+  ============================================================ */
+  const PLACES = [
+    ["🛏️","غرفة النوم"],["🍳","المطبخ"],["🚿","الحمام"],["🛋️","غرفة المعيشة"],["🌇","الشرفة"],
+    ["🚗","المرآب"],["🌳","الحديقة المنزلية"],["🍽️","غرفة الطعام"],["📦","القبو"],["🏙️","السطح"],
+    ["🚪","الممر"],["🧺","غرفة الغسيل"],["🛗","المصعد"],["🎮","غرفة الألعاب"],["📚","المكتبة المنزلية"],
+    ["👗","غرفة الملابس"],["🪜","الدرج"],["🏡","الفناء"],["💻","المكتب المنزلي"],
+    ["🏥","المستشفى"],["👮","مركز الشرطة"],["🏫","المدرسة"],["🎓","الجامعة"],["🕌","المسجد"],
+    ["⛪","الكنيسة"],["📖","المكتبة العامة"],["🏦","البنك"],["📮","مكتب البريد"],["🏛️","البلدية"],
+    ["⚖️","المحكمة"],["✈️","المطار"],["🚆","محطة القطار"],["🚌","محطة الحافلات"],["🏨","الفندق"],
+    ["🍴","المطعم"],["☕","المقهى"],["🛒","السوبر ماركت"],["🏬","المركز التجاري"],["🎬","السينما"],
+    ["🏛️","المتحف"],["🎭","المسرح"],["🏟️","الملعب"],["🏋️","صالة رياضية"],["🏊","المسبح"],
+    ["🏞️","حديقة عامة"],["🏖️","الشاطئ"],["🦁","حديقة الحيوانات"],["🎡","مدينة الملاهي"],["💊","الصيدلية"],
+    ["🦷","عيادة الأسنان"],["🛂","مصلحة الجوازات"],["📝","مركز التسجيل"],["🌿","الحديقة النباتية"],["🛝","حديقة ألعاب الأطفال"],
+    ["🍔","مطعم وجبات سريعة"],["🍕","مطعم بيتزا"],["🥐","المخبزة"],["🍰","محل الحلويات"],["🥩","الجزارة"],
+    ["🐟","سوق السمك"],["🚚","عربة طعام متنقلة"],["🍨","محل الآيس كريم"],["🍲","مطعم تقليدي"],["🥙","محل الشاورما"],
+    ["🏢","المكتب"],["🏭","المصنع"],["🚜","المزرعة"],["🏗️","موقع البناء"],["🔬","المختبر"],
+    ["🚒","مركز الإطفاء"],["🪖","القاعدة العسكرية"],["📺","استوديو تلفزيوني"],["📻","محطة الإذاعة"],["📷","استوديو التصوير"],
+    ["🔧","الورشة"],["🚘","مرآب السيارات"],["📑","شركة التأمين"],["🏘️","وكالة العقارات"],["👨‍⚖️","مكتب المحاماة"],
+    ["🩺","عيادة الطبيب"],["💈","صالون الحلاقة"],["💅","صالون التجميل"],["🧵","محل الخياطة"],
+    ["🌲","الغابة"],["🏜️","الصحراء"],["⛰️","الجبل"],["🏝️","الجزيرة"],["🌴","الأدغال"],
+    ["🏞️","النهر"],["💦","الشلال"],["🏔️","البحيرة"],["🕳️","الكهف"],["⛺","موقع التخييم"],
+    ["⛷️","منتجع التزلج"],["⚓","الميناء"],["🛳️","السفينة السياحية"],["🏕️","الواحة"],["🏖️","الشاطئ الاستوائي"],
+    ["🌾","حقل القمح"],["🫒","بستان الزيتون"],["🍇","كرم العنب"],["⛰️","المرتفعات الخضراء"],
+    ["🛰️","محطة فضائية"],["🚤","الغواصة"],["🏴‍☠️","سفينة القراصنة"],["🏰","القلعة"],["🔒","السجن"],
+    ["🎪","السيرك"],["🎰","الكازينو"],["🏺","الموقع الأثري"],["🎥","موقع تصوير الأفلام"],["🎬","خلف الكواليس"],
+    ["🚀","المركبة الفضائية"],["🍫","مصنع الشوكولاتة"],["🪄","متجر الألعاب السحرية"],["🕯️","متحف الشمع"],
+    ["🏙️","المدينة تحت الأرض"],["🏝️","الجزيرة المهجورة"],["🗼","برج المراقبة"],["❄️","مصنع الثلج"],
+    ["🛄","صالة انتظار المطار"],["⛽","محطة الوقود"],["🚿","غسيل السيارات"],["⚽","ملعب كرة القدم"],
+    ["⛸️","حلبة التزلج على الجليد"],["🎳","صالة البولينغ"],["🪩","نادي ليلي"],["💍","حفلة زفاف"],
+    ["🏆","مباراة رياضية"],["🎤","حفل موسيقي"],["🖼️","معرض فني"],["🗣️","مؤتمر"],["🛠️","ورشة عمل"],
+    ["📐","فصل دراسي"],["⚗️","مختبر كيمياء"],["🔭","مرصد فلكي"],["🦕","حديقة الديناصورات"],["💆","منتجع صحي"],
+    ["♨️","حمام تركي"],["🧖","ساونا"],["🚂","قطار قديم"],["🎠","سوق شعبي"],["🕋","مكان مقدس"],
+    ["🛶","نادي التجديف"],["🏹","ميدان رماية"],["🐎","إسطبل الخيول"],["🐄","حظيرة الأبقار"],["🍄","مزرعة فطر"],
+    ["🎨","استوديو رسم"],["🎻","قاعة أوركسترا"],["📻","استوديو بودكاست"],["🧩","متحف الأطفال التفاعلي"]
+  ];
+
+  const FOODS = [
+    ["🍲","شخشوخة"],["🍚","كسكس"],["🥟","محاجب"],["🧀","كارانتيكا"],["🍜","شربة فريك"],
+    ["🍝","رشتة"],["🫒","طاجين الزيتون"],["🥬","دولمة"],["🌾","بركوكس"],["🍞","كسرة"],
+    ["🍞","خبز الدار"],["🥞","بغرير"],["🥞","مسمن"],["🌰","قلب اللوز"],["🍪","مقروط"],
+    ["🍯","زلابية"],["🍪","غريبية"],["🧁","مادلان"],["🎂","قاطو"],["🍳","تشاكشوكة"],
+    ["🫘","الحمص بالكمون"],["🥧","البسطيلة"],["🍯","الطاجين الحلو"],["🍖","كبدة على الطريقة الجزائرية"],
+    ["🥘","مطبق"],["🍢","عصبان"],["🍲","حريرة"],["🍖","لحم لحلو"],["🍢","كفتة بالصلصة"],
+    ["🍗","دجاج محشي"],["🐟","سمك مقلي"],["🥣","شربة الخضر"],["🫘","لوبيا"],["🍲","عدس"],
+    ["🫘","فول"],["🌰","مقروط اللوز"],["🍮","تمينة"],["🌲","زقوقو"],["☕","قهوة عربية"],
+    ["🍵","شاي بالنعناع"],["🍋","عصير الليمون"],["🥛","لبن رايب"],["🥞","رفيس"],["🍞","تشرشم"],
+    ["🍚","مبروشة"],["🥟","دار الرقاق"],["🍲","تريدة"],["🍜","حساء الشعيرية"],["🍖","كبد مشوي"],
+    ["🌭","مرقاز"],["🧅","مثوم"],["🍛","برياني جزائري"],
+    ["🍕","بيتزا"],["🍣","سوشي"],["🍔","هامبرغر"],["🌮","تاكو"],["🍝","باستا"],
+    ["🍜","رامن"],["🥞","بان كيك"],["🥩","ستيك"],["🥗","سلطة"],["🍗","دجاج مقلي"],
+    ["🥪","ساندويتش"],["🌯","بوريتو"],["🥘","بايلا"],["🥟","دمبلينغ"],["🍛","كاري"],
+    ["🍰","كعكة"],["🍩","دونات"],["🍦","آيس كريم"],["🥧","فطيرة تفاح"],["🍝","لازانيا"],
+    ["🍚","ريزوتو"],["🍢","كباب"],["🥙","شاورما"],["🧆","فلافل"],["🫘","حمص بالطحينة"],
+    ["🍆","متبل"],["🥟","كبة"],["🥬","ملوخية"],["🍗","مسخن"],["🍚","منسف"],
+    ["🍚","مقلوبة"],["🥗","فتوش"],["🥗","تبولة"],["🍳","بيض بنديكت"],["🧇","وافل"],
+    ["🥐","كرواسان"],["🥖","باغيت"],["🥧","كيش"],["🧀","فوندو"],["🧀","راكليت"],
+    ["🍲","غولاش"],["🥟","بيروغي"],["🍲","بورشت"],["🥐","سترودل"],["🥟","ديم سام"],
+    ["🦆","بيكينغ داك"],["🍜","باد تاي"],["🍢","ياكيتوري"],["🍣","سيفيتشي"],["🥟","إمباناداس"],
+    ["🌽","تاماليس"],["🥑","غواكامولي"],["🌶️","تشيلي كون كارني"],["🌮","فاهيتا"],["🌯","كساديا"],
+    ["🍞","بروشيتا"],["🥩","كارباتشو"],["🍮","تيراميسو"],["🍮","بانا كوتا"],["🥐","كانولي"],
+    ["🍨","جيلاتو"],["🥪","كروك موسيو"],["🍝","رافيولي"],["🥟","نيوكي"],["🍚","ريزو دي مار"],
+    ["🥘","بايتا"],["🍖","شنيتزل"],["🥨","بريتزل"],["🥬","ساوركراوت"],["🥬","بوك تشوي"],
+    ["🌶️","كيمتشي"],["🍚","بيبيمباب"],["🥩","بولجوجي"],["🍗","تيرياكي دجاج"],["🍤","تمبورا"],
+    ["🍜","أودون"],["🍜","سوبا"],["🍙","أونيغيري"],["🍜","سايمين"],["🥟","لومبيا"],
+    ["🍚","ناسي غورينغ"],["🍛","رندانغ"],["🍢","ساتيه"],["🥗","غادو غادو"],["🫓","تشاباتي"],
+    ["🥟","سامبوسة"],["🍛","برياني هندي"],["🍛","دال"],["🍗","تندوري"],["🫓","نان"],
+    ["🥛","لسي"],["🍦","كولفي"],["🍮","جولاب جامون"],["🍋","فطيرة الليمون"],["🍰","تشيز كيك"],
+    ["🍫","براوني"],["🧁","كب كيك"],["🍬","ماكرون"],["🍫","إكلير"],["🥐","بروفيترول"],
+    ["🍰","ميلفوي"],["🍞","صمون"],["🍦","بوظة إيطالية"],["☕","شوكولاتة ساخنة"],["🍹","موهيتو"],
+    ["🍋","ليموناضة"],["🥤","سموذي فواكه"]
+  ];
+
+  const SPY_MESSAGES = [
+    "أنت الجاسوس! حاول اكتشاف المكان أو الشيء من كلام اللاعبين دون أن يكتشفوا هويتك 😈",
+    "أنت الجاسوس! استمع جيدًا وتصرف بذكاء… لا تدع أحدًا يشك بك 🕶️",
+    "أنت الجاسوس! لا تعرف الإجابة، فتحدث بحذر شديد حتى لا تُفضح 🔍",
+    "أنت الجاسوس! مهمتك تخمين السر قبل أن يكتشفك الآخرون 🎭",
+    "أنت الجاسوس! تصرف بثقة وكأنك تعرف كل شيء… رغم أنك لا تعرف شيئًا 🤫"
+  ];
+
+  /* ============================================================
+     STATE
+  ============================================================ */
+  let state = {
+    players: 6,
+    spies: 1,
+    category: "places",
+    timerSeconds: 180,
+    roles: [],       // array of {isSpy:bool}
+    answer: null,    // [icon,name]
+    spyMsg: "",
+    current: 0,      // index of player currently up (0-based)
+  };
+
+  let timerInterval = null;
+  let timeLeft = 0;
+
+  /* ============================================================
+     ELEMENT REFS
+  ============================================================ */
+  const $ = (id) => document.getElementById(id);
+
+  const screens = {
+    setup: $("screen-setup"),
+    handoff: $("screen-handoff"),
+    reveal: $("screen-reveal"),
+    final: $("screen-final"),
+  };
+
+  function showScreen(name){
+    Object.values(screens).forEach(s => s.classList.add("hidden"));
+    screens[name].classList.remove("hidden");
+  }
+
+  /* ============================================================
+     SETUP SCREEN LOGIC
+  ============================================================ */
+  const MIN_PLAYERS = 3, MAX_PLAYERS = 20;
+
+  function updatePlayersDisplay(){
+    $("playersValue").textContent = state.players;
+    // keep spies valid
+    const maxSpies = Math.max(1, state.players - 2);
+    if(state.spies > maxSpies) state.spies = maxSpies;
+    updateSpiesDisplay();
+  }
+  function updateSpiesDisplay(){
+    $("spiesValue").textContent = state.spies;
+    const maxSpies = Math.max(1, state.players - 2);
+    const valid = state.spies >= 1 && state.spies < state.players;
+    $("spiesHint").textContent = valid
+      ? `عدد الجواسيس يجب أن يكون أقل من عدد اللاعبين (الحد الأقصى الحالي: ${maxSpies})`
+      : "⚠️ عدد الجواسيس غير صالح!";
+    $("spiesHint").classList.toggle("warn", !valid);
+    $("startBtn").disabled = !valid;
+  }
+
+  $("playersMinus").addEventListener("click", () => {
+    if(state.players > MIN_PLAYERS){ state.players--; updatePlayersDisplay(); }
+  });
+  $("playersPlus").addEventListener("click", () => {
+    if(state.players < MAX_PLAYERS){ state.players++; updatePlayersDisplay(); }
+  });
+  $("spiesMinus").addEventListener("click", () => {
+    if(state.spies > 1){ state.spies--; updateSpiesDisplay(); }
+  });
+  $("spiesPlus").addEventListener("click", () => {
+    const maxSpies = Math.max(1, state.players - 2);
+    if(state.spies < maxSpies){ state.spies++; updateSpiesDisplay(); }
+  });
+
+  document.querySelectorAll(".chip[data-cat]").forEach(chip => {
+    chip.addEventListener("click", () => {
+      document.querySelectorAll(".chip[data-cat]").forEach(c => c.classList.remove("active"));
+      chip.classList.add("active");
+      state.category = chip.dataset.cat;
+    });
+  });
+
+  document.querySelectorAll(".chip[data-timer]").forEach(chip => {
+    chip.addEventListener("click", () => {
+      document.querySelectorAll(".chip[data-timer]").forEach(c => c.classList.remove("active"));
+      chip.classList.add("active");
+      state.timerSeconds = parseInt(chip.dataset.timer, 10);
+    });
+  });
+
+  updatePlayersDisplay();
+
+  /* ============================================================
+     RANDOM HELPERS
+  ============================================================ */
+  function randInt(max){ return Math.floor(Math.random() * max); }
+
+  function pickAnswer(){
+    let pool;
+    if(state.category === "places") pool = PLACES;
+    else if(state.category === "food") pool = FOODS;
+    else pool = (Math.random() < 0.5) ? PLACES : FOODS;
+    return pool[randInt(pool.length)];
+  }
+
+  function buildRoles(){
+    const roles = new Array(state.players).fill(false); // false = normal
+    let assigned = 0;
+    while(assigned < state.spies){
+      const idx = randInt(state.players);
+      if(!roles[idx]){ roles[idx] = true; assigned++; }
+    }
+    return roles.map(isSpy => ({ isSpy }));
+  }
+
+  /* ============================================================
+     START GAME
+  ============================================================ */
+  $("startBtn").addEventListener("click", () => {
+    if($("startBtn").disabled) return;
+    state.answer = pickAnswer();
+    state.spyMsg = SPY_MESSAGES[randInt(SPY_MESSAGES.length)];
+    state.roles = buildRoles();
+    state.current = 0;
+    goToHandoff();
+  });
+
+  /* ============================================================
+     HANDOFF SCREEN
+  ============================================================ */
+  function goToHandoff(){
+    const n = state.current + 1;
+    $("progNum").textContent = n;
+    $("progTotal").textContent = state.players;
+    $("progFill").style.width = Math.round((n / state.players) * 100) + "%";
+    $("handoffNum").textContent = n;
+    $("dossierNum").textContent = String(n).padStart(2, "0");
+    showScreen("handoff");
+  }
+
+  $("dossierBtn").addEventListener("click", () => {
+    renderRoleCard();
+    const n = state.current + 1;
+    $("progNum2").textContent = n;
+    $("progTotal2").textContent = state.players;
+    $("progFill2").style.width = Math.round((n / state.players) * 100) + "%";
+    showScreen("reveal");
+  });
+
+  function renderRoleCard(){
+    const role = state.roles[state.current];
+    const wrap = $("roleCardWrap");
+    wrap.innerHTML = "";
+    const card = document.createElement("div");
+
+    if(role.isSpy){
+      card.className = "role-card spy";
+      card.innerHTML = `
+        <div class="role-tag">جاسوس 🕵️</div>
+        <div class="big-icon">🕵️</div>
+        <div class="role-title">جاسوس</div>
+        <div class="role-msg">${state.spyMsg}</div>
+      `;
+    } else {
+      const [icon, name] = state.answer;
+      card.className = "role-card normal";
+      card.innerHTML = `
+        <div class="role-tag">لاعب عادي 👤</div>
+        <div class="big-icon">${icon}</div>
+        <div class="role-title">${name}</div>
+        <div class="role-msg">هذا هو المكان/الشيء السرّي. تحدث عنه بذكاء دون أن تفضح الجاسوس!</div>
+      `;
+    }
+    wrap.appendChild(card);
+  }
+
+  $("hideBtn").addEventListener("click", () => {
+    // wipe role content immediately
+    $("roleCardWrap").innerHTML = "";
+    state.current++;
+    if(state.current >= state.players){
+      showScreen("final");
+      resetTimerUI();
+    } else {
+      goToHandoff();
+    }
+  });
+
+  /* ============================================================
+     FINAL SCREEN — reveal answer + timer
+  ============================================================ */
+  let answerRevealed = false;
+  $("revealAnswerBtn").addEventListener("click", () => {
+    answerRevealed = !answerRevealed;
+    if(answerRevealed){
+      const [icon, name] = state.answer;
+      $("revealAnswerBtn").textContent = `${icon} ${name} — إخفاء`;
+    } else {
+      $("revealAnswerBtn").textContent = "كشف الإجابة 🙈";
+    }
+  });
+
+  function resetTimerUI(){
+    clearInterval(timerInterval);
+    timerInterval = null;
+    answerRevealed = false;
+    $("revealAnswerBtn").textContent = "كشف الإجابة 🙈";
+    if(state.timerSeconds > 0){
+      timeLeft = state.timerSeconds;
+      $("timerBox").classList.remove("hidden");
+      $("timerStartBtn").classList.remove("hidden");
+      $("timerStartBtn").textContent = "ابدأ المؤقّت ▶️";
+      $("timeDisplay").classList.remove("low");
+      updateTimeDisplay();
+    } else {
+      $("timerBox").classList.add("hidden");
+      $("timerStartBtn").classList.add("hidden");
+    }
+  }
+
+  function updateTimeDisplay(){
+    const m = Math.floor(timeLeft / 60).toString().padStart(2, "0");
+    const s = (timeLeft % 60).toString().padStart(2, "0");
+    $("timeDisplay").textContent = `${m}:${s}`;
+    $("timeDisplay").classList.toggle("low", timeLeft <= 30);
+  }
+
+  $("timerStartBtn").addEventListener("click", () => {
+    if(timerInterval){
+      clearInterval(timerInterval);
+      timerInterval = null;
+      $("timerStartBtn").textContent = "استئناف ▶️";
+      return;
+    }
+    $("timerStartBtn").textContent = "إيقاف مؤقت ⏸️";
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      if(timeLeft <= 0){
+        timeLeft = 0;
+        updateTimeDisplay();
+        clearInterval(timerInterval);
+        timerInterval = null;
+        $("timerHint").textContent = "انتهى الوقت! ⏰";
+        return;
+      }
+      updateTimeDisplay();
+    }, 1000);
+  });
+
+  $("newGameBtn").addEventListener("click", () => {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    showScreen("setup");
+  });
+
+})();
+</script>
+</body>
+</html>
