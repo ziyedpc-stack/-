@@ -489,6 +489,25 @@ footer.credit{
   .brand h1{font-size:32px;}
   .role-card .role-title{font-size:26px;}
 }
+  .credit-glow{
+  margin-top:8px;
+  font-weight:800;
+  font-size:13px;
+  background:linear-gradient(90deg, var(--gold), var(--gold-bright), var(--red-bright), var(--gold));
+  background-size:300% auto;
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  animation:shimmer 3s linear infinite, popPulse 1.8s ease-in-out infinite;
+}
+@keyframes shimmer{
+  0%{background-position:0% 50%;}
+  100%{background-position:300% 50%;}
+}
+@keyframes popPulse{
+  0%,100%{transform:scale(1);}
+  50%{transform:scale(1.06);}
+}
 </style>
 </head>
 <body>
@@ -552,6 +571,7 @@ footer.credit{
 
     <button type="button" class="btn btn-primary" id="startBtn" style="margin-top:18px;">ابدأ اللعبة 🎬</button>
     <footer class="credit">صمم للعب مع الأصدقاء على هاتف واحد 📱</footer>
+    <footer class="credit credit-glow">✨ هذا البرنامج صُنع من طرف المبرمج زياد 👨‍💻 ✨</footer>
   </section>
 
   <!-- ============ SCREEN: HANDOFF (neutral) ============ -->
