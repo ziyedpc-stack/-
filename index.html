@@ -557,7 +557,10 @@ footer.credit{
             <span class="icon">💼</span>
             <span class="label">مهن</span>
           </div>
-
+          <div class="chip" data-cat="players">
+            <span class="icon">⚽</span>
+            <span class="label">لاعبين</span>
+          </div>
           <div class="chip" data-cat="random">
             <span class="icon">🎲</span>
             <span class="label">عشوائي</span>
@@ -762,7 +765,38 @@ footer.credit{
     ["🧘", "مدرب يوغا"]
   ];
 
-
+    const PLAYERS = [
+    ["⚽","ليونيل ميسي"],
+    ["⚽","كريستيانو رونالدو"],
+    ["⚽","نيمار"],
+    ["⚽","كيليان مبابي"],
+    ["⚽","محمد صلاح"],
+    ["⚽","رياض محرز"],
+    ["⚽","إسلام سليماني"],
+    ["⚽","سفيان فيغولي"],
+    ["⚽","إسماعيل بن ناصر"],
+    ["⚽","عيسى ماندي"],
+    ["⚽","رابح ماجر"],
+    ["⚽","لخضر بلومي"],
+    ["⚽","زين الدين زيدان"],
+    ["⚽","كريم بنزيما"],
+    ["⚽","أشرف حكيمي"],
+    ["⚽","إيرلينغ هالاند"],
+    ["⚽","كيفين دي بروين"],
+    ["⚽","لوكا مودريتش"],
+    ["⚽","روبرت ليفاندوفسكي"],
+    ["⚽","فينيسيوس جونيور"],
+    ["⚽","جود بيلينغهام"],
+    ["⚽","رونالدينيو"],
+    ["⚽","ديفيد بيكهام"],
+    ["⚽","دييغو مارادونا"],
+    ["⚽","بيليه"],
+    ["⚽","زلاتان إبراهيموفيتش"],
+    ["⚽","أندريس إنييستا"],
+    ["⚽","تشافي"],
+    ["⚽","سيرجيو راموس"],
+    ["⚽","مانويل نوير"]
+  ];
   const FOODS = [
      ["🍲", "شخشوخة"],
   ["🍚", "كسكس"],
@@ -1102,12 +1136,12 @@ footer.credit{
 
     if(state.category === "places"){
       pool = PLACES;
-    } else if(state.category === "food"){
-      pool = FOODS;
     } else if(state.category === "jobs"){
       pool = PROFESSIONS;
+    } else if(state.category === "players"){
+      pool = PLAYERS;
     } else {
-      const allCategories = [PLACES, FOODS, PROFESSIONS];
+      const allCategories = [PLACES, FOODS, PROFESSIONS, PLAYERS];
       pool = allCategories[randInt(allCategories.length)];
     }
 
