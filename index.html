@@ -8,25 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=Cairo:wght@600;800&display=swap" rel="stylesheet">
 <style>
-  html, body {
-  height: auto;
-  min-height: 100vh;
-}
-
-body {
-  align-items: flex-start;
-}
-
-#app {
-  min-height: auto;
-  padding-top: 28px;
-}
-
-.top-note {
-  font-size: 12px;
-  color: var(--text-dim);
-  margin-bottom: 6px;
-}
+ 
 :root{
   --bg:#0b0d12;
   --bg-2:#12151d;
@@ -44,7 +26,7 @@ body {
   --shadow:0 20px 50px -20px rgba(0,0,0,0.7);
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-html,body{height:100%;}
+html,body{height:auto; min-height:100vh;}
 body{
   background:
     radial-gradient(ellipse 120% 80% at 50% -10%, rgba(201,162,39,0.08), transparent 60%),
@@ -54,7 +36,7 @@ body{
   font-family:'Tajawal', sans-serif;
   min-height:100vh;
   display:flex;
-  align-items:center;
+  align-items:flex-start;
   justify-content:center;
   overflow-x:hidden;
   position:relative;
@@ -71,7 +53,8 @@ body::before{
 #app{
   width:100%;
   max-width:480px;
-  min-height:100vh;
+  min-height:auto;
+  padding-top:28px;
   padding:22px 18px 34px;
   position:relative;
   z-index:1;
@@ -98,6 +81,11 @@ body::before{
 .brand{
   text-align:center;
   margin-bottom:18px;
+}
+  .top-note{
+  font-size:12px;
+  color:var(--text-dim);
+  margin-bottom:6px;
 }
 .brand .eyebrow{
   font-family:'Cairo',sans-serif;
