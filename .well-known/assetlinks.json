@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.ziyedpc_stack.twa",
+        "sha256_cert_fingerprints": ["34:26:3A:F5:86:AD:EB:FA:6F:D4:8B:C4:C2:69:1D:88:AD:B4:35:E3:94:D3:3C:0E:3A:F0:8E:AD:A3:1E:17:E1"]
+      }
+    }]
